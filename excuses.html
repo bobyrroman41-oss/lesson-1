@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<!-- HTML5-документ генератора оправданий -->
+<html lang="ru">
+<!-- Корень страницы на русском -->
+<head>
+  <!-- Служебный блок -->
+  <meta charset="UTF-8" />
+  <!-- Кодировка для кириллицы -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Адаптив под телефон -->
+  <title>Генератор оправданий</title>
+  <!-- Заголовок вкладки -->
+  <style>
+    /* Стили генератора */
+    * { box-sizing: border-box; margin: 0; padding: 0; } /* Сброс отступов */
+    body {
+      min-height: 100vh; /* Высота на весь экран */
+      font-family: "Comic Sans MS", "Segoe UI", cursive, sans-serif; /* Шутливый шрифт (с запасным) */
+      background: linear-gradient(160deg, #1b1028 0%, #0c1220 50%, #101818 100%); /* Тёмный градиент */
+      color: #f5f0ff; /* Светлый текст */
+      display: flex; /* Flex */
+      align-items: center; /* Центр по вертикали */
+      justify-content: center; /* Центр по горизонтали */
+      padding: 24px; /* Отступ от краёв */
+    }
+    .wrap {
+      width: min(520px, 100%); /* Ширина блока */
+      text-align: center; /* Текст по центру */
+    }
+    .back {
+      display: inline-block; /* Ссылка-блок */
+      margin-bottom: 16px; /* Отступ снизу */
+      color: #a9b0c8; /* Приглушённый цвет */
+      text-decoration: none; /* Без подчёркивания */
+      font-family: "Segoe UI", sans-serif; /* Нормальный шрифт для навигации */
+      font-size: 0.9rem; /* Меньший размер */
+    }
+    .back:hover { color: #ffb347; } /* Подсветка при наведении */
+    h1 {
+      font-size: 1.7rem; /* Крупный заголовок */
+      margin-bottom: 8px; /* Отступ снизу */
+      color: #ffb347; /* Тёплый акцент */
+    }
+    .hint {
+      opacity: 0.7; /* Бледнее */
+      margin-bottom: 24px; /* Отступ перед кнопками */
+      font-family: "Segoe UI", sans-serif; /* Читаемый шрифт */
+      font-size: 0.95rem; /* Размер подсказки */
+    }
+    .excuse-box {
+      min-height: 120px; /* Чтобы блок не прыгал по высоте */
+      display: flex; /* Flex внутри */
+      align-items: center; /* Центр текста по вертикали */
+      justify-content: center; /* Центр по горизонтали */
+      padding: 22px; /* Внутренние отступы */
+      margin-bottom: 20px; /* Отступ до кнопок */
+      border-radius: 16px; /* Скругление */
+      background: rgba(255, 255, 255, 0.06); /* Полупрозрачный фон */
+      border: 1px dashed #ffb347; /* Пунктирная «тетрадная» рамка */
+      font-size: 1.25rem; /* Крупный текст оправдания */
+      line-height: 1.45; /* Межстрочный интервал */
+    }
+    .actions {
+      display: flex; /* Кнопки в ряд */
+      gap: 12px; /* Расстояние между кнопками */
+      flex-wrap: wrap; /* На узком экране переносятся */
+      justify-content: center; /* По центру */
+    }
+    button {
+      flex: 1 1 200px; /* Гибкая ширина кнопок */
+      padding: 14px 16px; /* Внутренние отступы */
+      border: none; /* Без рамки */
+      border-radius: 12px; /* Скругление */
+      font-size: 1rem; /* Размер текста */
+      font-weight: 700; /* Жирный */
+      cursor: pointer; /* Курсор-рука */
+      font-family: "Segoe UI", sans-serif; /* Читаемый шрифт на кнопках */
+      transition: transform 0.12s ease, filter 0.12s ease; /* Анимация */
+    }
+    button:hover { filter: brightness(1.08); } /* Ярче при наведении */
+    button:active { transform: scale(0.98); } /* Эффект нажатия */
+    #generateBtn {
+      background: #ffb347; /* Оранжевая главная кнопка */
+      color: #1a1208; /* Тёмный текст */
+    }
+    #shareBtn {
+      background: #2a3348; /* Тёмная вторая кнопка */
+      color: #f5f0ff; /* Светлый текст */
+      border: 1px solid #55607a; /* Тонкая рамка */
+    }
+    #status {
+      margin-top: 14px; /* Отступ сверху */
+      min-height: 1.2em; /* Место под сообщение */
+      font-family: "Segoe UI", sans-serif; /* Читаемый шрифт */
+      font-size: 0.9rem; /* Мелкий статус */
+      color: #9ad89a; /* Зелёный «успех» */
+    }
+  </style>
+</head>
+<body>
+  <!-- Тело страницы -->
+  <div class="wrap">
+    <!-- Контейнер контента -->
+    <a class="back" href="index.html">← к списку проектов</a>
+    <!-- Назад на главную -->
+    <h1>Генератор оправданий</h1>
+    <!-- Заголовок -->
+    <p class="hint">Для экстренных ситуаций, когда домашка снова «сама себя не написала».</p>
+    <!-- Подсказка -->
+    <div class="excuse-box" id="excuseText">Нажми кнопку — и получи легендарное оправдание.</div>
+    <!-- Сюда JS подставит текст оправдания -->
+    <div class="actions">
+      <!-- Блок кнопок -->
+      <button id="generateBtn" type="button">Почему я не сделал домашку</button>
+      <!-- Кнопка генерации -->
+      <button id="shareBtn" type="button">Поделиться</button>
+      <!-- Кнопка шаринга -->
+    </div>
+    <p id="status"></p>
+    <!-- Статус: «скопировано» и т.п. -->
+  </div>
+
+  <script>
+    // ===== JavaScript генератора оправданий =====
+
+    const excuses = [ // Список смешных оправданий (массив строк)
+      "Wi‑Fi ушёл в афк и не вернулся.", // Оправдание 1
+      "Кот сел на клавиатуру и написал другое ДЗ — не моё.", // Оправдание 2
+      "Мне приснилось, что я уже всё сделал. Проснулся героем.", // Оправдание 3
+      "Ноутбук потребовал «ещё одну катку» ради обновления Windows.", // Оправдание 4
+      "Домашка была слишком сильная, я проиграл ей в честном бою.", // Оправдание 5
+      "Зарядка телефона закончилась ровно на слове «решить».", // Оправдание 6
+      "Я сохранил файл… в параллельной вселенной.", // Оправдание 7
+      "Алгоритм рекомендовал сначала пройти сюжетку, потом учёбу.", // Оправдание 8
+      "Ручка закончилась чернилами моральной поддержки.", // Оправдание 9
+      "Меня отвлек важный рейд: мама попросила вынести мусор.", // Оправдание 10
+      "ChatGPT сказал «подумай сам» — и я до сих пор думаю.", // Оправдание 11
+      "Страница в учебнике была на невидимых чернилах.", // Оправдание 12
+    ]; // Конец массива оправданий
+
+    const excuseText = document.getElementById("excuseText"); // Находим блок, где показываем текст
+
+    const generateBtn = document.getElementById("generateBtn"); // Находим кнопку генерации
+
+    const shareBtn = document.getElementById("shareBtn"); // Находим кнопку «Поделиться»
+
+    const status = document.getElementById("status"); // Находим строку статуса
+
+    let currentExcuse = ""; // Здесь храним последнее сгенерированное оправдание
+
+    function getRandomExcuse() { // Функция: выбрать случайное оправдание
+      const index = Math.floor(Math.random() * excuses.length); // Случайный индекс от 0 до длины массива − 1
+      return excuses[index]; // Возвращаем строку по этому индексу
+    } // Конец функции getRandomExcuse
+
+    generateBtn.addEventListener("click", function () { // Обработчик клика по кнопке генерации
+      currentExcuse = getRandomExcuse(); // Получаем случайное оправдание и сохраняем
+      excuseText.textContent = currentExcuse; // Показываем его на странице
+      status.textContent = ""; // Очищаем старый статус
+    }); // Конец обработчика генерации
+
+    shareBtn.addEventListener("click", async function () { // Обработчик клика «Поделиться» (async — можно ждать await)
+      if (!currentExcuse) { // Если оправдание ещё не сгенерировали...
+        status.textContent = "Сначала получи оправдание!"; // ...просим нажать первую кнопку
+        status.style.color = "#ff8f8f"; // Красноватый цвет для ошибки
+        return; // Выходим из функции раньше времени
+      } // Конец проверки
+
+      const sharePayload = { // Объект данных для шаринга
+        title: "Моё оправдание", // Заголовок
+        text: "Почему я не сделал домашку: " + currentExcuse, // Текст сообщения
+      }; // Конец объекта
+
+      try { // Пробуем современный способ шаринга
+        if (navigator.share) { // Если браузер умеет Web Share API...
+          await navigator.share(sharePayload); // ...открываем системное окно «Поделиться»
+          status.textContent = "Отправлено!"; // Сообщаем об успехе
+          status.style.color = "#9ad89a"; // Зелёный цвет успеха
+        } else { // Иначе (часто на ПК)...
+          await navigator.clipboard.writeText(sharePayload.text); // ...копируем текст в буфер обмена
+          status.textContent = "Скопировано в буфер обмена!"; // Сообщаем пользователю
+          status.style.color = "#9ad89a"; // Зелёный цвет успеха
+        } // Конец ветки else
+      } catch (error) { // Если пользователь закрыл окно или произошла ошибка...
+        status.textContent = "Не вышло поделиться — попробуй ещё раз."; // ...показываем мягкое сообщение
+        status.style.color = "#ff8f8f"; // Красноватый цвет
+      } // Конец try/catch
+    }); // Конец обработчика шаринга
+  </script>
+</body>
+</html>

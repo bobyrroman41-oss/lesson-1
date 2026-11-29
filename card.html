@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<!-- HTML5-документ визитки -->
+<html lang="ru">
+<!-- Корневой тег, язык страницы — русский -->
+<head>
+  <!-- Служебная часть страницы -->
+  <meta charset="UTF-8" />
+  <!-- Кодировка UTF-8 для кириллицы -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Адаптация под ширину экрана -->
+  <title>Визитка — NeonGhost</title>
+  <!-- Заголовок вкладки -->
+  <style>
+    /* Базовые стили визитки */
+    * { box-sizing: border-box; margin: 0; padding: 0; } /* Обнуляем отступы */
+    :root {
+      /* CSS-переменные темы — их меняет кнопка */
+      --bg: #07070f; /* Цвет фона */
+      --panel: #10101c; /* Цвет карточки */
+      --text: #f2f2ff; /* Цвет текста */
+      --neon: #00ffc8; /* Неоновый акцент (по умолчанию бирюза) */
+      --muted: #9aa0b8; /* Приглушённый текст */
+    }
+    body {
+      min-height: 100vh; /* На всю высоту окна */
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif; /* Игривый, но читаемый шрифт */
+      background:
+        radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--neon) 18%, transparent), transparent 40%),
+        radial-gradient(circle at 80% 0%, color-mix(in srgb, var(--neon) 12%, transparent), transparent 35%),
+        var(--bg); /* Фон: тёмный + неоновые пятна */
+      color: var(--text); /* Цвет текста из переменной */
+      display: flex; /* Flex-раскладка */
+      align-items: center; /* Центр по вертикали */
+      justify-content: center; /* Центр по горизонтали */
+      padding: 24px; /* Отступ от краёв */
+    }
+    .card {
+      width: min(420px, 100%); /* Ширина карточки */
+      background: var(--panel); /* Фон панели */
+      border: 1px solid color-mix(in srgb, var(--neon) 45%, transparent); /* Неоновая рамка */
+      border-radius: 18px; /* Скругление */
+      padding: 28px 24px; /* Внутренние отступы */
+      box-shadow: 0 0 30px color-mix(in srgb, var(--neon) 22%, transparent); /* Свечение */
+      text-align: center; /* Текст по центру */
+    }
+    .avatar {
+      width: 120px; /* Ширина фото */
+      height: 120px; /* Высота фото */
+      border-radius: 50%; /* Круглая форма */
+      object-fit: cover; /* Обрезаем фото под круг, без растягивания */
+      object-position: center; /* Центрируем лицо в кружке */
+      border: 3px solid var(--neon); /* Неоновая обводка */
+      box-shadow: 0 0 18px color-mix(in srgb, var(--neon) 50%, transparent); /* Свечение вокруг фото */
+      margin-bottom: 16px; /* Отступ снизу */
+      background: #1a1a2a; /* Запасной фон, пока фото грузится */
+    }
+    h1 {
+      font-size: 1.9rem; /* Крупный ник */
+      color: var(--neon); /* Неоновый цвет ника */
+      text-shadow: 0 0 12px color-mix(in srgb, var(--neon) 60%, transparent); /* Свечение текста */
+      margin-bottom: 6px; /* Отступ снизу */
+    }
+    .tagline {
+      color: var(--muted); /* Приглушённый подзаголовок */
+      margin-bottom: 22px; /* Отступ перед блоками */
+      font-size: 0.95rem; /* Чуть меньше основного */
+    }
+    section {
+      text-align: left; /* Списки слева удобнее читать */
+      margin-bottom: 18px; /* Отступ между секциями */
+    }
+    section h2 {
+      font-size: 0.85rem; /* Маленький заголовок секции */
+      text-transform: uppercase; /* ЗАГЛАВНЫЕ */
+      letter-spacing: 0.08em; /* Разрядка букв */
+      color: var(--neon); /* Акцентный цвет */
+      margin-bottom: 8px; /* Отступ от списка */
+    }
+    ul { list-style: none; } /* Убираем маркеры списка */
+    li {
+      padding: 6px 0; /* Вертикальный отступ пункта */
+      border-bottom: 1px solid color-mix(in srgb, var(--neon) 15%, transparent); /* Тонкая линия */
+      color: var(--text); /* Цвет пункта */
+    }
+    li:last-child { border-bottom: none; } /* У последнего пункта линии нет */
+    button {
+      margin-top: 8px; /* Отступ сверху */
+      width: 100%; /* Кнопка на всю ширину */
+      padding: 12px 16px; /* Внутренние отступы кнопки */
+      border: none; /* Без стандартной рамки */
+      border-radius: 10px; /* Скругление кнопки */
+      background: var(--neon); /* Фон = неоновый цвет */
+      color: #050508; /* Тёмный текст на яркой кнопке */
+      font-weight: 700; /* Жирный шрифт */
+      font-size: 1rem; /* Размер текста */
+      cursor: pointer; /* Курсор-рука */
+      box-shadow: 0 0 16px color-mix(in srgb, var(--neon) 45%, transparent); /* Свечение кнопки */
+      transition: transform 0.12s ease, filter 0.12s ease; /* Плавная реакция на клик */
+    }
+    button:hover { filter: brightness(1.08); } /* Чуть ярче при наведении */
+    button:active { transform: scale(0.98); } /* Лёгкое «нажатие» */
+    .back {
+      display: inline-block; /* Ссылка как строчный блок */
+      margin-bottom: 14px; /* Отступ снизу */
+      color: var(--muted); /* Приглушённый цвет */
+      text-decoration: none; /* Без подчёркивания */
+      font-size: 0.9rem; /* Меньше основного текста */
+    }
+    .back:hover { color: var(--neon); } /* Подсветка при наведении */
+  </style>
+</head>
+<body>
+  <!-- Тело страницы -->
+  <div>
+    <!-- Обёртка: ссылка «назад» + карточка -->
+    <a class="back" href="index.html">← к списку проектов</a>
+    <!-- Ссылка на стартовую страницу -->
+    <article class="card">
+      <!-- Карточка-визитка -->
+      <img
+        class="avatar"
+        src="avatar.png"
+        alt="Фото NeonGhost"
+      />
+      <!-- Локальное фото в кружке (файл avatar.png рядом с этой страницей) -->
+      <h1>NeonGhost</h1>
+      <!-- Ник -->
+      <p class="tagline">16 лет · геймер · ночной рейд-мастер</p>
+      <!-- Короткое описание -->
+
+      <section>
+        <!-- Блок любимых игр -->
+        <h2>Любимые игры</h2>
+        <!-- Заголовок секции -->
+        <ul>
+          <!-- Список игр -->
+          <li>Minecraft — стройка до рассвета</li>
+          <!-- Пункт 1 -->
+          <li>CS2 — «ещё одна катка»</li>
+          <!-- Пункт 2 -->
+          <li>Genshin Impact — фарм артефактов</li>
+          <!-- Пункт 3 -->
+        </ul>
+      </section>
+
+      <section>
+        <!-- Блок любимой музыки -->
+        <h2>Любимая музыка</h2>
+        <!-- Заголовок -->
+        <ul>
+          <!-- Список треков/жанров -->
+          <li>Phonk в наушниках на учёбе</li>
+          <!-- Пункт 1 -->
+          <li>Саундтреки из игр</li>
+          <!-- Пункт 2 -->
+          <li>Hyperpop на полную громкость</li>
+          <!-- Пункт 3 -->
+        </ul>
+      </section>
+
+      <button id="themeBtn" type="button">Сменить неоновый цвет</button>
+      <!-- Кнопка смены темы -->
+    </article>
+  </div>
+
+  <script>
+    // ===== JavaScript визитки: смена неонового цвета =====
+
+    const root = document.documentElement; // Берём корневой элемент <html>, чтобы менять CSS-переменные
+
+    const themeBtn = document.getElementById("themeBtn"); // Находим кнопку смены темы по id
+
+    const neonColors = ["#00ffc8", "#ff2bd6", "#39ff14", "#00b7ff", "#ffea00"]; // Массив неоновых цветов для переключения
+
+    let colorIndex = 0; // Запоминаем, какой цвет сейчас выбран (индекс в массиве)
+
+    themeBtn.addEventListener("click", function () { // Когда пользователь нажимает кнопку...
+      colorIndex = (colorIndex + 1) % neonColors.length; // ...переходим к следующему цвету (и по кругу возвращаемся к первому)
+      root.style.setProperty("--neon", neonColors[colorIndex]); // Записываем новый цвет в CSS-переменную --neon
+    }); // Конец обработчика клика
+  </script>
+</body>
+</html>

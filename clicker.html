@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<!-- HTML5-документ кликера -->
+<html lang="ru">
+<!-- Корень страницы -->
+<head>
+  <!-- Служебный блок -->
+  <meta charset="UTF-8" />
+  <!-- Кодировка UTF-8 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Адаптив -->
+  <title>Кликер — Pixel Pet</title>
+  <!-- Заголовок вкладки -->
+  <style>
+    /* Стили кликера */
+    * { box-sizing: border-box; margin: 0; padding: 0; } /* Сброс отступов */
+    body {
+      min-height: 100vh; /* На всю высоту */
+      font-family: "Segoe UI", system-ui, sans-serif; /* Шрифт UI */
+      background: #0b1420; /* Тёмный фон */
+      background-image:
+        linear-gradient(rgba(20, 40, 60, 0.4) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(20, 40, 60, 0.4) 1px, transparent 1px); /* Сетка как в пиксель-играх */
+      background-size: 28px 28px; /* Размер клеток сетки */
+      color: #e8f4ff; /* Светлый текст */
+      padding: 20px; /* Отступ от краёв */
+    }
+    .back {
+      display: inline-block; /* Ссылка */
+      margin-bottom: 12px; /* Отступ снизу */
+      color: #8aa0b8; /* Приглушённый цвет */
+      text-decoration: none; /* Без подчёркивания */
+      font-size: 0.9rem; /* Меньший размер */
+    }
+    .back:hover { color: #5ce1ff; } /* Подсветка */
+    h1 {
+      text-align: center; /* По центру */
+      margin-bottom: 6px; /* Отступ */
+      color: #5ce1ff; /* Голубой акцент */
+    }
+    .subtitle {
+      text-align: center; /* По центру */
+      color: #8aa0b8; /* Приглушённый */
+      margin-bottom: 22px; /* Отступ до игровой зоны */
+      font-size: 0.95rem; /* Размер */
+    }
+    .layout {
+      max-width: 720px; /* Ограничиваем ширину */
+      margin: 0 auto; /* Центрируем блок */
+      display: grid; /* Сетка */
+      gap: 16px; /* Расстояние между блоками */
+    }
+    .panel {
+      background: rgba(8, 16, 28, 0.9); /* Тёмная панель */
+      border: 1px solid #2a4058; /* Рамка */
+      border-radius: 14px; /* Скругление */
+      padding: 18px; /* Внутренние отступы */
+    }
+    .stats {
+      display: flex; /* Статы в ряд */
+      justify-content: space-around; /* Равномерно */
+      gap: 12px; /* Зазор */
+      flex-wrap: wrap; /* Перенос на узком экране */
+      text-align: center; /* Текст по центру */
+    }
+    .stats strong {
+      display: block; /* Число на своей строке */
+      font-size: 1.6rem; /* Крупно */
+      color: #ffe566; /* Жёлтые очки */
+    }
+    .click-zone {
+      text-align: center; /* Центр */
+      user-select: none; /* Не выделять текст при кликах */
+    }
+    #petBtn {
+      border: none; /* Без рамки */
+      background: transparent; /* Прозрачный фон кнопки */
+      cursor: pointer; /* Курсор-рука */
+      padding: 8px; /* Небольшой отступ */
+    }
+    #petImg {
+      width: min(220px, 70vw); /* Размер картинки */
+      height: auto; /* Высота пропорционально */
+      filter: drop-shadow(0 0 12px rgba(92, 225, 255, 0.45)); /* Свечение */
+      transition: transform 0.08s ease; /* Анимация «прыжка» */
+    }
+    #petBtn:active #petImg { transform: scale(0.92); } /* Сжимаем при нажатии */
+    .floating {
+      position: fixed; /* Всплывающий «+N» поверх всего */
+      pointer-events: none; /* Не мешает кликам */
+      color: #ffe566; /* Жёлтый */
+      font-weight: 800; /* Жирный */
+      font-size: 1.2rem; /* Размер */
+      animation: floatUp 0.7s ease-out forwards; /* Анимация вверх и исчезновение */
+      z-index: 10; /* Поверх других элементов */
+    }
+    @keyframes floatUp {
+      from { opacity: 1; transform: translateY(0); } /* Старт: видно */
+      to { opacity: 0; transform: translateY(-40px); } /* Финиш: улетает вверх */
+    }
+    .shop h2 {
+      margin-bottom: 12px; /* Отступ под заголовком магазина */
+      color: #5ce1ff; /* Акцент */
+      font-size: 1.1rem; /* Размер */
+    }
+    .upgrade {
+      display: flex; /* Строка апгрейда */
+      align-items: center; /* По центру по вертикали */
+      justify-content: space-between; /* Текст слева, кнопка справа */
+      gap: 12px; /* Зазор */
+      padding: 12px 0; /* Вертикальные отступы */
+      border-bottom: 1px solid #223448; /* Разделитель */
+    }
+    .upgrade:last-child { border-bottom: none; } /* У последнего без линии */
+    .upgrade p { color: #8aa0b8; font-size: 0.85rem; margin-top: 4px; } /* Описание апгрейда */
+    .upgrade button {
+      white-space: nowrap; /* Цена не переносится */
+      padding: 10px 14px; /* Отступы кнопки */
+      border: none; /* Без рамки */
+      border-radius: 10px; /* Скругление */
+      background: #5ce1ff; /* Голубая кнопка */
+      color: #061018; /* Тёмный текст */
+      font-weight: 700; /* Жирный */
+      cursor: pointer; /* Курсор */
+    }
+    .upgrade button:disabled {
+      background: #3a4656; /* Серая, если нельзя купить */
+      color: #9aa8b8; /* Бледный текст */
+      cursor: not-allowed; /* Курсор «нельзя» */
+    }
+    #resetBtn {
+      margin-top: 14px; /* Отступ сверху */
+      width: 100%; /* На всю ширину */
+      padding: 10px; /* Отступы */
+      border-radius: 10px; /* Скругление */
+      border: 1px solid #5a3040; /* Красноватая рамка */
+      background: transparent; /* Прозрачный фон */
+      color: #ff8fa3; /* Розово-красный текст */
+      cursor: pointer; /* Курсор */
+    }
+  </style>
+</head>
+<body>
+  <!-- Тело страницы -->
+  <a class="back" href="index.html">← к списку проектов</a>
+  <!-- Ссылка назад -->
+  <h1>Pixel Pet Clicker</h1>
+  <!-- Название игры -->
+  <p class="subtitle">Жми на питомца, копи очки, качай апгрейды. Прогресс сохранится сам.</p>
+  <!-- Подсказка -->
+
+  <div class="layout">
+    <!-- Игровая раскладка -->
+    <div class="panel stats">
+      <!-- Панель статистики -->
+      <div>
+        <!-- Блок очков -->
+        <span>Очки</span>
+        <!-- Подпись -->
+        <strong id="scoreLabel">0</strong>
+        <!-- Число очков (обновляет JS) -->
+      </div>
+      <div>
+        <!-- Блок силы клика -->
+        <span>За клик</span>
+        <!-- Подпись -->
+        <strong id="powerLabel">1</strong>
+        <!-- Сила клика -->
+      </div>
+      <div>
+        <!-- Блок автодохода -->
+        <span>В секунду</span>
+        <!-- Подпись -->
+        <strong id="autoLabel">0</strong>
+        <!-- Авто-очки в секунду -->
+      </div>
+    </div>
+
+    <div class="panel click-zone">
+      <!-- Зона клика -->
+      <button id="petBtn" type="button" aria-label="Кликнуть по питомцу">
+        <!-- Кнопка-картинка -->
+        <img
+          id="petImg"
+          src="https://api.dicebear.com/9.x/fun-emoji/svg?seed=PixelPet&backgroundColor=0b1420"
+          alt="Pixel Pet"
+        />
+        <!-- Картинка питомца -->
+      </button>
+    </div>
+
+    <div class="panel shop">
+      <!-- Магазин улучшений -->
+      <h2>Магазин улучшений</h2>
+      <!-- Заголовок магазина -->
+
+      <div class="upgrade">
+        <!-- Апгрейд 1: сила клика -->
+        <div>
+          <!-- Описание слева -->
+          <strong>Энергетик</strong>
+          <!-- Название -->
+          <p> +1 к силе клика · куплено: <span id="clickUpCount">0</span></p>
+          <!-- Описание и счётчик -->
+        </div>
+        <button id="buyClickBtn" type="button">Купить (10)</button>
+        <!-- Кнопка покупки -->
+      </div>
+
+      <div class="upgrade">
+        <!-- Апгрейд 2: автоклик -->
+        <div>
+          <!-- Описание -->
+          <strong>Мини-бот</strong>
+          <!-- Название -->
+          <p>+1 очко/сек · куплено: <span id="autoUpCount">0</span></p>
+          <!-- Описание и счётчик -->
+        </div>
+        <button id="buyAutoBtn" type="button">Купить (50)</button>
+        <!-- Кнопка покупки -->
+      </div>
+
+      <button id="resetBtn" type="button">Сбросить прогресс</button>
+      <!-- Кнопка сброса сохранения -->
+    </div>
+  </div>
+
+  <script>
+    // ===== JavaScript кликера: переменные, условия, localStorage =====
+
+    const SAVE_KEY = "lesson1_clicker_save"; // Ключ, под которым храним сохранение в браузере
+
+    let score = 0; // Сколько очков сейчас у игрока
+
+    let clickPower = 1; // Сколько очков даёт один клик
+
+    let autoPower = 0; // Сколько очков приходит каждую секунду
+
+    let clickUpgrades = 0; // Сколько раз купили «Энергетик»
+
+    let autoUpgrades = 0; // Сколько раз купили «Мини-бот»
+
+    const CLICK_BASE_COST = 10; // Базовая цена энергетика
+
+    const AUTO_BASE_COST = 50; // Базовая цена мини-бота
+
+    const scoreLabel = document.getElementById("scoreLabel"); // Элемент с числом очков
+
+    const powerLabel = document.getElementById("powerLabel"); // Элемент с силой клика
+
+    const autoLabel = document.getElementById("autoLabel"); // Элемент с автодоходом
+
+    const clickUpCount = document.getElementById("clickUpCount"); // Счётчик купленных энергетиков
+
+    const autoUpCount = document.getElementById("autoUpCount"); // Счётчик купленных ботов
+
+    const buyClickBtn = document.getElementById("buyClickBtn"); // Кнопка покупки энергетика
+
+    const buyAutoBtn = document.getElementById("buyAutoBtn"); // Кнопка покупки бота
+
+    const petBtn = document.getElementById("petBtn"); // Кнопка-питомец
+
+    const resetBtn = document.getElementById("resetBtn"); // Кнопка сброса
+
+    function getClickCost() { // Считаем текущую цену энергетика
+      return CLICK_BASE_COST + clickUpgrades * 8; // Цена растёт с каждой покупкой
+    } // Конец getClickCost
+
+    function getAutoCost() { // Считаем текущую цену мини-бота
+      return AUTO_BASE_COST + autoUpgrades * 25; // Цена тоже растёт
+    } // Конец getAutoCost
+
+    function saveGame() { // Сохраняем прогресс в браузере
+      const data = { // Собираем объект с нужными полями
+        score: score, // Очки
+        clickPower: clickPower, // Сила клика
+        autoPower: autoPower, // Автодоход
+        clickUpgrades: clickUpgrades, // Кол-во апгрейдов клика
+        autoUpgrades: autoUpgrades, // Кол-во авто-апгрейдов
+      }; // Конец объекта
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data)); // Превращаем в строку JSON и пишем в localStorage
+    } // Конец saveGame
+
+    function loadGame() { // Загружаем сохранение, если оно есть
+      const raw = localStorage.getItem(SAVE_KEY); // Читаем строку из localStorage
+      if (!raw) { // Если сохранения нет...
+        return; // ...ничего не делаем
+      } // Конец проверки
+      try { // Пробуем разобрать JSON
+        const data = JSON.parse(raw); // Превращаем строку обратно в объект
+        score = data.score || 0; // Восстанавливаем очки (или 0)
+        clickPower = data.clickPower || 1; // Восстанавливаем силу клика
+        autoPower = data.autoPower || 0; // Восстанавливаем автодоход
+        clickUpgrades = data.clickUpgrades || 0; // Восстанавливаем апгрейды клика
+        autoUpgrades = data.autoUpgrades || 0; // Восстанавливаем авто-апгрейды
+      } catch (error) { // Если файл сохранения битый...
+        console.log("Не удалось загрузить сохранение", error); // ...пишем в консоль для отладки
+      } // Конец try/catch
+    } // Конец loadGame
+
+    function updateUI() { // Обновляем все числа и кнопки на экране
+      scoreLabel.textContent = Math.floor(score); // Показываем целые очки
+      powerLabel.textContent = clickPower; // Показываем силу клика
+      autoLabel.textContent = autoPower; // Показываем автодоход
+      clickUpCount.textContent = clickUpgrades; // Показываем число энергетиков
+      autoUpCount.textContent = autoUpgrades; // Показываем число ботов
+      buyClickBtn.textContent = "Купить (" + getClickCost() + ")"; // Обновляем цену на кнопке
+      buyAutoBtn.textContent = "Купить (" + getAutoCost() + ")"; // Обновляем цену на второй кнопке
+      buyClickBtn.disabled = score < getClickCost(); // Блокируем кнопку, если не хватает очков
+      buyAutoBtn.disabled = score < getAutoCost(); // То же для авто-апгрейда
+    } // Конец updateUI
+
+    function spawnFloat(x, y, amount) { // Рисуем всплывающий «+N» рядом с кликом
+      const el = document.createElement("div"); // Создаём новый div
+      el.className = "floating"; // Вешаем CSS-класс с анимацией
+      el.textContent = "+" + amount; // Текст вида +1, +2...
+      el.style.left = x + "px"; // Ставим по X курсора
+      el.style.top = y + "px"; // Ставим по Y курсора
+      document.body.appendChild(el); // Добавляем на страницу
+      setTimeout(function () { // Через 700 мс...
+        el.remove(); // ...удаляем элемент, чтобы не копился мусор
+      }, 700); // Задержка = длительность анимации
+    } // Конец spawnFloat
+
+    petBtn.addEventListener("click", function (event) { // Клик по питомцу
+      score = score + clickPower; // Прибавляем очки = сила клика
+      spawnFloat(event.clientX, event.clientY, clickPower); // Показываем «+N» у курсора
+      updateUI(); // Обновляем интерфейс
+      saveGame(); // Сохраняем прогресс
+    }); // Конец обработчика клика
+
+    buyClickBtn.addEventListener("click", function () { // Покупка энергетика
+      const cost = getClickCost(); // Считаем цену
+      if (score < cost) { // Если очков не хватает...
+        return; // ...ничего не покупаем
+      } // Конец условия
+      score = score - cost; // Списываем цену
+      clickPower = clickPower + 1; // Усиливаем клик на +1
+      clickUpgrades = clickUpgrades + 1; // Увеличиваем счётчик покупок
+      updateUI(); // Обновляем экран
+      saveGame(); // Сохраняем
+    }); // Конец покупки клика
+
+    buyAutoBtn.addEventListener("click", function () { // Покупка мини-бота
+      const cost = getAutoCost(); // Считаем цену
+      if (score < cost) { // Не хватает очков?
+        return; // Тогда выходим
+      } // Конец условия
+      score = score - cost; // Списываем очки
+      autoPower = autoPower + 1; // +1 очко в секунду
+      autoUpgrades = autoUpgrades + 1; // Счётчик покупок +1
+      updateUI(); // Обновляем UI
+      saveGame(); // Сохраняем
+    }); // Конец покупки авто
+
+    resetBtn.addEventListener("click", function () { // Сброс прогресса
+      const ok = confirm("Точно сбросить весь прогресс?"); // Спрашиваем подтверждение
+      if (!ok) { // Если нажали «Отмена»...
+        return; // ...ничего не делаем
+      } // Конец проверки
+      localStorage.removeItem(SAVE_KEY); // Удаляем сохранение из браузера
+      score = 0; // Обнуляем очки
+      clickPower = 1; // Сила клика снова 1
+      autoPower = 0; // Автодоход снова 0
+      clickUpgrades = 0; // Апгрейды клика = 0
+      autoUpgrades = 0; // Авто-апгрейды = 0
+      updateUI(); // Обновляем экран
+    }); // Конец сброса
+
+    setInterval(function () { // Таймер раз в секунду
+      if (autoPower > 0) { // Если есть автодоход...
+        score = score + autoPower; // ...прибавляем очки
+        updateUI(); // Обновляем числа
+        saveGame(); // Сохраняем
+      } // Конец условия
+    }, 1000); // Интервал 1000 мс = 1 секунда
+
+    loadGame(); // При загрузке страницы читаем сохранение
+    updateUI(); // И сразу рисуем актуальные числа
+  </script>
+</body>
+</html>
